@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { AirQualityResponse, UserProfile, WeatherResponse } from '../../../src/types/airwise.js';
+import type {
+  AirQualityResponse,
+  UserProfile,
+  WeatherResponse,
+} from '../../../src/types/airwise.js';
 import {
   classifyDecisionScenario,
   generateDeterministicRecommendations,

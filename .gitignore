@@ -6,6 +6,8 @@ dist/
 coverage/
 .vitest/
 .vercel/
+playwright-report/
+test-results/
 
 # Environment & secrets
 .env

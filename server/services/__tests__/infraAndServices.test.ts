@@ -3,17 +3,9 @@ import { afterEach, describe, it } from 'node:test';
 import type { NextFunction, Request, Response } from 'express';
 import { createRateLimiter } from '../../middleware/rateLimit.js';
 import { TtlCache } from '../../utils/cache.js';
-import {
-  airQualityProvider,
-  interpretEuropeanAqi,
-  interpretUsAqi,
-} from '../airQualityService.js';
+import { airQualityProvider, interpretEuropeanAqi, interpretUsAqi } from '../airQualityService.js';
 import { searchLocations } from '../geocodingService.js';
-import {
-  computeThermalInversionRisk,
-  fetchWeather,
-  mapWmoWeatherCode,
-} from '../weatherService.js';
+import { computeThermalInversionRisk, fetchWeather, mapWmoWeatherCode } from '../weatherService.js';
 
 const originalFetch = globalThis.fetch;
 

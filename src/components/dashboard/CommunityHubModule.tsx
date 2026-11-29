@@ -14,11 +14,7 @@ interface CommunityHubModuleProps {
   onLogImpact: (record: ImpactRecord) => void;
 }
 
-export function CommunityHubModule({
-  location,
-  airQuality,
-  onLogImpact,
-}: CommunityHubModuleProps) {
+export function CommunityHubModule({ location, airQuality, onLogImpact }: CommunityHubModuleProps) {
   const [households, setHouseholds] = useState(12);
   const [avgKm, setAvgKm] = useState(6);
   const [carpoolDays, setCarpoolDays] = useState(4);
@@ -45,7 +41,8 @@ export function CommunityHubModule({
         }
       })
       .catch((err) => {
-        if (active) setError(err instanceof Error ? err.message : 'Unable to estimate community impact.');
+        if (active)
+          setError(err instanceof Error ? err.message : 'Unable to estimate community impact.');
       });
 
     return () => {
@@ -82,7 +79,8 @@ export function CommunityHubModule({
 
   const handleLogNoBurnPledge = () => {
     if (!estimate) return;
-    const personalShareCo2 = Math.round((estimate.weeklyCo2AvoidedKg / estimate.participatingHouseholds) * 100) / 100;
+    const personalShareCo2 =
+      Math.round((estimate.weeklyCo2AvoidedKg / estimate.participatingHouseholds) * 100) / 100;
     onLogImpact({
       id: `community-${Date.now()}`,
       dateIso: new Date().toISOString().slice(0, 10),
@@ -109,7 +107,8 @@ export function CommunityHubModule({
         </h2>
         <p className="mt-1 text-xs text-slate-600 max-w-2xl">
           Model collective neighborhood savings from school/work carpooling and eliminating open
-          leaf/waste burning, then share a plain-language Clean-Air Bulletin with your community group.
+          leaf/waste burning, then share a plain-language Clean-Air Bulletin with your community
+          group.
         </p>
 
         <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -123,7 +122,9 @@ export function CommunityHubModule({
               min={2}
               max={500}
               value={households}
-              onChange={(e) => setHouseholds(Math.max(2, Math.min(500, Number(e.target.value) || 2)))}
+              onChange={(e) =>
+                setHouseholds(Math.max(2, Math.min(500, Number(e.target.value) || 2)))
+              }
               className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
             />
           </div>
@@ -154,7 +155,9 @@ export function CommunityHubModule({
               min={0}
               max={7}
               value={carpoolDays}
-              onChange={(e) => setCarpoolDays(Math.max(0, Math.min(7, Number(e.target.value) || 0)))}
+              onChange={(e) =>
+                setCarpoolDays(Math.max(0, Math.min(7, Number(e.target.value) || 0)))
+              }
               className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
             />
           </div>
@@ -169,7 +172,9 @@ export function CommunityHubModule({
               min={0}
               max={500}
               value={avoidedBurnKg}
-              onChange={(e) => setAvoidedBurnKg(Math.max(0, Math.min(500, Number(e.target.value) || 0)))}
+              onChange={(e) =>
+                setAvoidedBurnKg(Math.max(0, Math.min(500, Number(e.target.value) || 0)))
+              }
               className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
             />
           </div>
@@ -208,7 +213,8 @@ export function CommunityHubModule({
                   <span className="text-xs font-normal text-slate-600"> / week</span>
                 </p>
                 <p className="tabular-nums text-[11px] text-slate-600">
-                  Tailpipe {estimate.weeklyLocalTailpipePm25AvoidedG}g + No-burn {estimate.weeklyBiomassPm25AvoidedG}g
+                  Tailpipe {estimate.weeklyLocalTailpipePm25AvoidedG}g + No-burn{' '}
+                  {estimate.weeklyBiomassPm25AvoidedG}g
                 </p>
               </div>
               <div className="flex flex-col justify-between rounded-xl border border-teal-200 bg-teal-50 p-4">

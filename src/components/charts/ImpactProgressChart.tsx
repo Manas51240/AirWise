@@ -1,13 +1,5 @@
 import { useState } from 'react';
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
 export interface DailyImpactDatum {
   dayLabel: string;
@@ -36,9 +28,7 @@ export function ImpactProgressChart({ data }: { data: DailyImpactDatum[] }) {
             <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
             <XAxis dataKey="dayLabel" tick={{ fontSize: 11, fill: '#334155' }} tickLine={false} />
             <YAxis tick={{ fontSize: 11, fill: '#334155' }} tickLine={false} axisLine={false} />
-            <Tooltip
-              formatter={(value: unknown) => [`${value} kg CO₂e`, 'Estimated Avoided']}
-            />
+            <Tooltip formatter={(value: unknown) => [`${value} kg CO₂e`, 'Estimated Avoided']} />
             <Bar dataKey="co2AvoidedKg" fill="#0f766e" radius={[6, 6, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
@@ -49,8 +39,12 @@ export function ImpactProgressChart({ data }: { data: DailyImpactDatum[] }) {
           <caption className="sr-only">7-day estimated CO2e avoided</caption>
           <thead className="bg-slate-100 text-slate-800">
             <tr>
-              <th scope="col" className="px-3 py-2">Day</th>
-              <th scope="col" className="px-3 py-2">Estimated CO₂e Avoided (kg)</th>
+              <th scope="col" className="px-3 py-2">
+                Day
+              </th>
+              <th scope="col" className="px-3 py-2">
+                Estimated CO₂e Avoided (kg)
+              </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200 bg-white">

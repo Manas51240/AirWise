@@ -33,8 +33,16 @@ export function validateEnvironmentalInputs(
   }
 
   const boundsValid =
-    isInRange(airQuality.usAqi.value, DATA_INTEGRITY_BOUNDS.AQI_MIN, DATA_INTEGRITY_BOUNDS.AQI_MAX) &&
-    isInRange(airQuality.europeanAqi.value, DATA_INTEGRITY_BOUNDS.AQI_MIN, DATA_INTEGRITY_BOUNDS.AQI_MAX) &&
+    isInRange(
+      airQuality.usAqi.value,
+      DATA_INTEGRITY_BOUNDS.AQI_MIN,
+      DATA_INTEGRITY_BOUNDS.AQI_MAX
+    ) &&
+    isInRange(
+      airQuality.europeanAqi.value,
+      DATA_INTEGRITY_BOUNDS.AQI_MIN,
+      DATA_INTEGRITY_BOUNDS.AQI_MAX
+    ) &&
     isInRange(airQuality.pollutants.pm25.value, 0, DATA_INTEGRITY_BOUNDS.PM25_MAX) &&
     isInRange(airQuality.pollutants.pm10.value, 0, DATA_INTEGRITY_BOUNDS.PM10_MAX) &&
     isInRange(airQuality.pollutants.no2.value, 0, DATA_INTEGRITY_BOUNDS.NO2_MAX) &&
@@ -126,7 +134,11 @@ export function evaluateWeatherConsistency(
   }
 
   const boundsValid =
-    isInRange(weather.temperatureC, DATA_INTEGRITY_BOUNDS.TEMP_MIN_C, DATA_INTEGRITY_BOUNDS.TEMP_MAX_C) &&
+    isInRange(
+      weather.temperatureC,
+      DATA_INTEGRITY_BOUNDS.TEMP_MIN_C,
+      DATA_INTEGRITY_BOUNDS.TEMP_MAX_C
+    ) &&
     isInRange(weather.relativeHumidityPct, 0, 100) &&
     isInRange(weather.windSpeedKmh, 0, DATA_INTEGRITY_BOUNDS.WIND_MAX_KMH);
 

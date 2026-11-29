@@ -30,14 +30,7 @@ import type {
 } from '../types/airwise';
 
 export type WorkspaceTab =
-  | 'overview'
-  | 'plan'
-  | 'indoor'
-  | 'commute'
-  | 'community'
-  | 'impact'
-  | 'assistant'
-  | 'profile';
+  'overview' | 'plan' | 'indoor' | 'commute' | 'community' | 'impact' | 'assistant' | 'profile';
 
 interface WorkspacePageProps {
   activeTab: WorkspaceTab;
@@ -115,9 +108,7 @@ export function WorkspacePage(props: WorkspacePageProps) {
               onClick={() => props.onSelectTab(tab.id)}
               onKeyDown={(e) => handleTabKeyDown(idx, e)}
               className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition ${
-                selected
-                  ? 'bg-teal-700 text-white'
-                  : 'text-slate-700 hover:bg-slate-100'
+                selected ? 'bg-teal-700 text-white' : 'text-slate-700 hover:bg-slate-100'
               }`}
             >
               <Icon className="h-3.5 w-3.5" aria-hidden="true" />

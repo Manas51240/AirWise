@@ -86,18 +86,18 @@ export function InfoModal({ open, onClose }: InfoModalProps) {
           <section>
             <h3 className="font-semibold text-slate-900">1. Deterministic-First Grounding</h3>
             <p>
-              All safety thresholds, scenario classifications, and outdoor activity blocks are computed
-              deterministically on the server before Gemini AI is ever called. AI explanations cannot
-              soften safety rules or invent AQI numbers.
+              All safety thresholds, scenario classifications, and outdoor activity blocks are
+              computed deterministically on the server before Gemini AI is ever called. AI
+              explanations cannot soften safety rules or invent AQI numbers.
             </p>
           </section>
 
           <section>
             <h3 className="font-semibold text-slate-900">2. Fail-Closed Data Verification</h3>
             <p>
-              AirWise validates observation freshness (&le; 90 minutes), physical bounds, and weather
-              consistency. If telemetry is missing, stale, or corrupted, guidance is paused rather than
-              guessed.
+              AirWise validates observation freshness (&le; 90 minutes), physical bounds, and
+              weather consistency. If telemetry is missing, stale, or corrupted, guidance is paused
+              rather than guessed.
             </p>
           </section>
 
@@ -105,7 +105,8 @@ export function InfoModal({ open, onClose }: InfoModalProps) {
             <h3 className="font-semibold text-slate-900">3. Non-Medical Disclaimer</h3>
             <p>
               AirWise Commons provides public-health and environmental guidance aligned with WHO/EPA
-              thresholds. It does not diagnose medical conditions or replace advice from a clinician.
+              thresholds. It does not diagnose medical conditions or replace advice from a
+              clinician.
             </p>
           </section>
 

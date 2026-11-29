@@ -28,7 +28,10 @@ export function RecommendationsPanel({
 
   if (loading && !bundle) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-600" role="status">
+      <div
+        className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-600"
+        role="status"
+      >
         Evaluating live telemetry and building your family daily plan...
       </div>
     );
@@ -50,7 +53,8 @@ export function RecommendationsPanel({
             <div className="flex flex-wrap items-center gap-2">
               <SeverityBadge severity={bundle.severity} label={bundle.aqiCategory} />
               <span className="text-xs font-medium text-slate-600">
-                Confidence: <strong className="capitalize">{bundle.dataValidation.confidence}</strong>
+                Confidence:{' '}
+                <strong className="capitalize">{bundle.dataValidation.confidence}</strong>
               </span>
             </div>
             <h2 className="text-xl font-bold text-slate-900">{bundle.scenarioTitle}</h2>
@@ -83,7 +87,10 @@ export function RecommendationsPanel({
           <ul className="mt-3 space-y-1 text-xs text-slate-700">
             {bundle.weatherModifiers.map((mod) => (
               <li key={mod} className="flex items-start gap-1.5">
-                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal-700" aria-hidden="true" />
+                <CheckCircle2
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal-700"
+                  aria-hidden="true"
+                />
                 <span>{mod}</span>
               </li>
             ))}
@@ -113,7 +120,10 @@ export function RecommendationsPanel({
                 Plain-Language Household Briefing
               </p>
               <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-700 border border-slate-200">
-                Source: {explanation.provider === 'gemini' ? `Gemini (${explanation.model})` : explanation.provider}
+                Source:{' '}
+                {explanation.provider === 'gemini'
+                  ? `Gemini (${explanation.model})`
+                  : explanation.provider}
               </span>
             </div>
             <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-800">
@@ -124,7 +134,10 @@ export function RecommendationsPanel({
       </section>
 
       {!bundle.reliable ? (
-        <div role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-950">
+        <div
+          role="alert"
+          className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-950"
+        >
           <p className="font-bold">Guidance Paused for Data Integrity</p>
           <p className="mt-1">{bundle.unavailableReason}</p>
         </div>
@@ -134,7 +147,11 @@ export function RecommendationsPanel({
             <h3 className="text-base font-bold text-slate-900">
               Daily Low-Emission Routine &amp; Protection Plan
             </h3>
-            <div role="group" aria-label="Filter recommendations by cost tier" className="flex flex-wrap gap-1.5">
+            <div
+              role="group"
+              aria-label="Filter recommendations by cost tier"
+              className="flex flex-wrap gap-1.5"
+            >
               {(
                 [
                   ['all', 'All Tiers'],

@@ -13,10 +13,7 @@ interface CitySearchInputProps {
  * Accessible ARIA combobox for global city search with keyboard arrow navigation
  * and quick preset buttons.
  */
-export function CitySearchInput({
-  selectedLocation,
-  onSelectLocation,
-}: CitySearchInputProps) {
+export function CitySearchInput({ selectedLocation, onSelectLocation }: CitySearchInputProps) {
   const inputId = useId();
   const listboxId = useId();
   const [query, setQuery] = useState('');
@@ -86,8 +83,7 @@ export function CitySearchInput({
     }
   };
 
-  const activeOptionId =
-    open && activeIndex >= 0 ? `${listboxId}-opt-${activeIndex}` : undefined;
+  const activeOptionId = open && activeIndex >= 0 ? `${listboxId}-opt-${activeIndex}` : undefined;
 
   return (
     <div className="space-y-2.5">

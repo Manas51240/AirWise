@@ -36,12 +36,8 @@ export function calculateCommunityImpact(
   );
   const monthlyCo2AvoidedKg = round2(weeklyCo2AvoidedKg * 4.3);
 
-  const weeklyLocalTailpipePm25AvoidedG = round2(
-    weeklyVehicleKmAvoided * CAR_PM25_G_PER_KM
-  );
-  const weeklyBiomassPm25AvoidedG = round2(
-    avoidedBurnKg * BIOMASS_OPEN_BURN_PM25_G_PER_KG
-  );
+  const weeklyLocalTailpipePm25AvoidedG = round2(weeklyVehicleKmAvoided * CAR_PM25_G_PER_KM);
+  const weeklyBiomassPm25AvoidedG = round2(avoidedBurnKg * BIOMASS_OPEN_BURN_PM25_G_PER_KG);
   const totalEstimatedPm25AvoidedG = round2(
     weeklyLocalTailpipePm25AvoidedG + weeklyBiomassPm25AvoidedG
   );

@@ -148,8 +148,7 @@ class OpenMeteoAirQualityProvider implements AirQualityProviderAdapter {
     const observedAt = normalizeObservedIso(raw.current?.time);
     const observedMs = observedAt ? Date.parse(observedAt) : NaN;
     const stale =
-      !Number.isFinite(observedMs) ||
-      nowMs - observedMs > DATA_INTEGRITY_BOUNDS.MAX_DATA_AGE_MS;
+      !Number.isFinite(observedMs) || nowMs - observedMs > DATA_INTEGRITY_BOUNDS.MAX_DATA_AGE_MS;
 
     const pm25 = roundNullable(raw.current?.pm2_5, 1);
     const pm10 = roundNullable(raw.current?.pm10, 1);

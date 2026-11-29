@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { Save, CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, Save } from 'lucide-react';
+import { INDOOR_FACILITY_OPTIONS, OUTDOOR_PREFERENCE_OPTIONS } from '../../data/profileOptions';
 import type {
   AqiScale,
   BudgetTier,
@@ -11,11 +12,9 @@ import type {
   UserProfile,
   WorkArrangement,
 } from '../../types/airwise';
-import {
-  INDOOR_FACILITY_OPTIONS,
-  OUTDOOR_PREFERENCE_OPTIONS,
-} from '../../data/profileOptions';
 import { CitySearchInput } from '../CitySearchInput';
+import { ProfileCommuteSection } from './ProfileCommuteSection';
+import { ProfileHouseholdSection } from './ProfileHouseholdSection';
 
 interface OnboardingProfileFormProps {
   initialProfile: UserProfile | null;
@@ -24,6 +23,9 @@ interface OnboardingProfileFormProps {
   onSaveProfile: (profile: UserProfile) => void;
 }
 
+/**
+ * Privacy-first household profile configurator persisted strictly in localStorage.
+ */
 export function OnboardingProfileForm({
   initialProfile,
   activeLocation,
@@ -33,13 +35,9 @@ export function OnboardingProfileForm({
   const [location, setLocation] = useState<SelectedLocation>(
     initialProfile?.location ?? activeLocation
   );
-  const [householdSize, setHouseholdSize] = useState(
-    String(initialProfile?.householdSize ?? 3)
-  );
+  const [householdSize, setHouseholdSize] = useState(String(initialProfile?.householdSize ?? 3));
   const [hasChildren, setHasChildren] = useState(initialProfile?.hasChildren ?? false);
-  const [hasOlderAdults, setHasOlderAdults] = useState(
-    initialProfile?.hasOlderAdults ?? false
-  );
+  const [hasOlderAdults, setHasOlderAdults] = useState(initialProfile?.hasOlderAdults ?? false);
   const [hasRespiratorySensitivity, setHasRespiratorySensitivity] = useState(
     initialProfile?.hasRespiratorySensitivity ?? false
   );
@@ -64,9 +62,7 @@ export function OnboardingProfileForm({
   const [indoorFacilities, setIndoorFacilities] = useState<IndoorFacility[]>(
     initialProfile?.indoorFacilities ?? ['kitchen_exhaust']
   );
-  const [scale, setScale] = useState<AqiScale>(
-    initialProfile?.preferredAqiScale ?? preferredScale
-  );
+  const [scale, setScale] = useState<AqiScale>(initialProfile?.preferredAqiScale ?? preferredScale);
   const [errors, setErrors] = useState<string[]>([]);
   const [saved, setSaved] = useState(false);
 
@@ -129,7 +125,8 @@ export function OnboardingProfileForm({
           Tailor Routines to Your Home &amp; Lifestyle
         </h2>
         <p className="mt-1 text-xs text-slate-600">
-          Stored strictly in your browser&apos;s localStorage—no names, emails, or street addresses collected.
+          Stored strictly in your browser&apos;s localStorage—no names, emails, or street addresses
+          collected.
         </p>
       </div>
 
@@ -138,7 +135,7 @@ export function OnboardingProfileForm({
           role="alert"
           className="rounded-xl border border-rose-300 bg-rose-50 p-3.5 text-xs text-rose-950"
         >
-          <ul className="list-disc pl-4 space-y-1">
+          <ul className="list-disc space-y-1 pl-4">
             {errors.map((err) => (
               <li key={err}>{err}</li>
             ))}
@@ -160,149 +157,31 @@ export function OnboardingProfileForm({
         <CitySearchInput selectedLocation={location} onSelectLocation={setLocation} />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <div>
-          <label htmlFor="prof-size" className="block text-xs font-semibold text-slate-700">
-            Household Size (1–20)
-          </label>
-          <input
-            id="prof-size"
-            type="number"
-            min={1}
-            max={20}
-            value={householdSize}
-            onChange={(e) => setHouseholdSize(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-          />
-        </div>
+      <ProfileHouseholdSection
+        householdSize={householdSize}
+        onChangeHouseholdSize={setHouseholdSize}
+        budgetPreference={budgetPreference}
+        onChangeBudget={setBudgetPreference}
+        heatingCookingFuel={heatingCookingFuel}
+        onChangeFuel={setHeatingCookingFuel}
+        hasChildren={hasChildren}
+        onChangeHasChildren={setHasChildren}
+        hasOlderAdults={hasOlderAdults}
+        onChangeHasOlderAdults={setHasOlderAdults}
+        hasRespiratorySensitivity={hasRespiratorySensitivity}
+        onChangeHasRespiratorySensitivity={setHasRespiratorySensitivity}
+      />
 
-        <div>
-          <label htmlFor="prof-budget" className="block text-xs font-semibold text-slate-700">
-            Recommendation Cost Priority
-          </label>
-          <select
-            id="prof-budget"
-            value={budgetPreference}
-            onChange={(e) => setBudgetPreference(e.target.value as BudgetTier)}
-            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
-          >
-            <option value="zero_cost_first">Zero-Cost Habits First</option>
-            <option value="low_cost_diy">Low-Cost DIY Filters First</option>
-            <option value="all_options">Include HEPA Equipment Upgrades</option>
-          </select>
-        </div>
-
-        <div>
-          <label htmlFor="prof-fuel" className="block text-xs font-semibold text-slate-700">
-            Primary Cooking / Heating Fuel
-          </label>
-          <select
-            id="prof-fuel"
-            value={heatingCookingFuel}
-            onChange={(e) => setHeatingCookingFuel(e.target.value as HeatingCookingFuel)}
-            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
-          >
-            <option value="electric_induction">Electric / Induction</option>
-            <option value="lpg_piped_gas">LPG / Piped Natural Gas</option>
-            <option value="mixed_solid_fuel">Mixed / Wood / Coal / Biomass</option>
-          </select>
-        </div>
-      </div>
-
-      <fieldset className="space-y-2">
-        <legend className="text-xs font-semibold text-slate-700">
-          Household Respiratory Vulnerability
-        </legend>
-        <div className="flex flex-wrap gap-3">
-          {[
-            ['Children at home', hasChildren, setHasChildren],
-            ['Older adults (65+)', hasOlderAdults, setHasOlderAdults],
-            ['Asthma / respiratory sensitivity', hasRespiratorySensitivity, setHasRespiratorySensitivity],
-          ].map(([label, checked, setter]) => (
-            <label
-              key={label as string}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-800"
-            >
-              <input
-                type="checkbox"
-                checked={checked as boolean}
-                onChange={(e) => (setter as (v: boolean) => void)(e.target.checked)}
-                className="h-4 w-4 accent-teal-700"
-              />
-              <span>{label as string}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-
-      <div className="grid gap-4 sm:grid-cols-4">
-        <div>
-          <label htmlFor="prof-commute" className="block text-xs font-semibold text-slate-700">
-            Primary Commute Mode
-          </label>
-          <select
-            id="prof-commute"
-            value={commuteMethod}
-            onChange={(e) => setCommuteMethod(e.target.value as CommuteMethod)}
-            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
-          >
-            <option value="public_transit">Public Transit</option>
-            <option value="carpool">Carpool</option>
-            <option value="private_vehicle">Private Vehicle</option>
-            <option value="cycling">Cycling</option>
-            <option value="walking">Walking</option>
-            <option value="remote">Work / Study From Home</option>
-          </select>
-        </div>
-
-        <div>
-          <label htmlFor="prof-dist" className="block text-xs font-semibold text-slate-700">
-            One-Way Distance (km)
-          </label>
-          <input
-            id="prof-dist"
-            type="number"
-            min={0}
-            max={250}
-            step={0.5}
-            disabled={commuteMethod === 'remote'}
-            value={commuteMethod === 'remote' ? '0' : commuteDistanceKm}
-            onChange={(e) => setCommuteDistanceKm(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-100"
-          />
-        </div>
-
-        <div>
-          <label htmlFor="prof-work" className="block text-xs font-semibold text-slate-700">
-            Work Arrangement
-          </label>
-          <select
-            id="prof-work"
-            value={workArrangement}
-            onChange={(e) => setWorkArrangement(e.target.value as WorkArrangement)}
-            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
-          >
-            <option value="on_site">On-site</option>
-            <option value="hybrid">Hybrid</option>
-            <option value="remote">Remote</option>
-          </select>
-        </div>
-
-        <div>
-          <label htmlFor="prof-scale" className="block text-xs font-semibold text-slate-700">
-            Preferred AQI Scale
-          </label>
-          <select
-            id="prof-scale"
-            value={scale}
-            onChange={(e) => setScale(e.target.value as AqiScale)}
-            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
-          >
-            <option value="us_aqi">US EPA AQI (0–500)</option>
-            <option value="european_aqi">European AQI (0–100+)</option>
-          </select>
-        </div>
-      </div>
+      <ProfileCommuteSection
+        commuteMethod={commuteMethod}
+        onChangeCommuteMethod={setCommuteMethod}
+        commuteDistanceKm={commuteDistanceKm}
+        onChangeCommuteDistanceKm={setCommuteDistanceKm}
+        workArrangement={workArrangement}
+        onChangeWorkArrangement={setWorkArrangement}
+        scale={scale}
+        onChangeScale={setScale}
+      />
 
       <fieldset className="space-y-2">
         <legend className="text-xs font-semibold text-slate-700">
@@ -327,9 +206,7 @@ export function OnboardingProfileForm({
       </fieldset>
 
       <fieldset className="space-y-2">
-        <legend className="text-xs font-semibold text-slate-700">
-          Typical Outdoor Activities
-        </legend>
+        <legend className="text-xs font-semibold text-slate-700">Typical Outdoor Activities</legend>
         <div className="flex flex-wrap gap-2">
           {OUTDOOR_PREFERENCE_OPTIONS.map(({ id, label }) => (
             <label

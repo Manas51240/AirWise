@@ -35,10 +35,7 @@ export function DashboardOverview({
   return (
     <div className="space-y-6">
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-        <CitySearchInput
-          selectedLocation={location}
-          onSelectLocation={onSelectLocation}
-        />
+        <CitySearchInput selectedLocation={location} onSelectLocation={onSelectLocation} />
       </section>
 
       <LiveTelemetryCard
@@ -54,9 +51,7 @@ export function DashboardOverview({
       <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="text-base font-bold text-slate-900">
-              24-Hour Local Air Quality Trend
-            </h3>
+            <h3 className="text-base font-bold text-slate-900">24-Hour Local Air Quality Trend</h3>
             <p className="text-xs text-slate-600">
               Spot midday clean-air windows to ventilate rooms or run essential errands.
             </p>

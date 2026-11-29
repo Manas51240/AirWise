@@ -46,10 +46,7 @@ function stripControlChars(input: string): string {
   for (let i = 0; i < input.length; i += 1) {
     const code = input.charCodeAt(i);
     const isControl =
-      code <= 0x1f ||
-      code === 0x7f ||
-      (code >= 0x200b && code <= 0x200d) ||
-      code === 0xfeff;
+      code <= 0x1f || code === 0x7f || (code >= 0x200b && code <= 0x200d) || code === 0xfeff;
     out += isControl ? ' ' : input[i];
   }
   return out;
@@ -78,11 +75,7 @@ export function sanitizeTimezone(value: unknown): string {
   return isValidTimezone(cleaned) ? cleaned : 'UTC';
 }
 
-export function parseBoundedNumber(
-  value: unknown,
-  min: number,
-  max: number
-): number | null {
+export function parseBoundedNumber(value: unknown, min: number, max: number): number | null {
   if (typeof value === 'string' && value.trim() === '') return null;
   if (typeof value === 'boolean' || value === null || value === undefined) return null;
   const parsed = typeof value === 'number' ? value : Number(value);
@@ -98,9 +91,10 @@ export function parseLongitude(value: unknown): number | null {
   return parseBoundedNumber(value, -180, 180);
 }
 
-export function validateLocation(
-  raw: unknown
-): { location: SelectedLocation | null; errors: string[] } {
+export function validateLocation(raw: unknown): {
+  location: SelectedLocation | null;
+  errors: string[];
+} {
   const errors: string[] = [];
   if (!raw || typeof raw !== 'object') {
     return { location: null, errors: ['Location object is required.'] };
@@ -137,9 +131,10 @@ export function validateLocation(
   };
 }
 
-export function validateUserProfile(
-  raw: unknown
-): { profile: UserProfile | null; errors: string[] } {
+export function validateUserProfile(raw: unknown): {
+  profile: UserProfile | null;
+  errors: string[];
+} {
   const errors: string[] = [];
   if (!raw || typeof raw !== 'object') {
     return { profile: null, errors: ['Household profile object is required.'] };
@@ -246,8 +241,7 @@ export async function fetchJsonWithTimeout<T>(
 
     if (!response.ok) {
       const err = new Error(`Upstream API returned HTTP ${response.status}`);
-      (err as Error & { statusCode?: number }).statusCode =
-        response.status === 429 ? 429 : 502;
+      (err as Error & { statusCode?: number }).statusCode = response.status === 429 ? 429 : 502;
       throw err;
     }
 

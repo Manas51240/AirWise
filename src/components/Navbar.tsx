@@ -27,9 +27,7 @@ export function Navbar({
             <span className="text-base font-bold tracking-tight text-slate-900">
               AirWise Commons
             </span>
-            <p className="text-[11px] text-slate-600">
-              Family &amp; Community Winter Smog Defense
-            </p>
+            <p className="text-[11px] text-slate-600">Family &amp; Community Winter Smog Defense</p>
           </div>
         </div>
 
@@ -39,9 +37,7 @@ export function Navbar({
             onClick={() => onNavigate('landing')}
             aria-current={view === 'landing' ? 'page' : undefined}
             className={`rounded-lg px-3 py-1.5 text-sm font-medium transition ${
-              view === 'landing'
-                ? 'bg-teal-700 text-white'
-                : 'text-slate-700 hover:bg-slate-100'
+              view === 'landing' ? 'bg-teal-700 text-white' : 'text-slate-700 hover:bg-slate-100'
             }`}
           >
             Overview
@@ -51,9 +47,7 @@ export function Navbar({
             onClick={() => onNavigate('workspace')}
             aria-current={view === 'workspace' ? 'page' : undefined}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition ${
-              view === 'workspace'
-                ? 'bg-teal-700 text-white'
-                : 'text-slate-700 hover:bg-slate-100'
+              view === 'workspace' ? 'bg-teal-700 text-white' : 'text-slate-700 hover:bg-slate-100'
             }`}
           >
             <ShieldCheck className="h-4 w-4" aria-hidden="true" />

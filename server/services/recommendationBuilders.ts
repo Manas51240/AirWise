@@ -136,16 +136,16 @@ function buildOutdoorRecommendations(ctx: BuilderContext): RecommendationItem[] 
   const title = ctx.isSevere
     ? 'Move All Exercise & Play Indoors'
     : ctx.isPoor
-    ? `Restrict Strenuous Outdoor Activity for ${ctx.sensitiveLabel}`
-    : 'Enjoy Planned Outdoor Activity Safely';
+      ? `Restrict Strenuous Outdoor Activity for ${ctx.sensitiveLabel}`
+      : 'Enjoy Planned Outdoor Activity Safely';
 
   const action = ctx.isSevere
     ? `Cancel outdoor workouts and park play for ${ctx.sensitiveLabel}. Choose indoor stretching or bodyweight movement and wear a snug N95/KF94 if essential outdoor travel is unavoidable.`
     : ctx.isPoor
-    ? `Shorten outdoor time for ${ctx.sensitiveLabel}; move high-intensity exercise indoors and avoid busy arterial roads.`
-    : ctx.scenario === 'SCENARIO_2_MODERATE'
-    ? `Keep outdoor plans light-to-moderate and monitor ${ctx.sensitiveLabel} for coughing or shortness of breath.`
-    : `Outdoor conditions are favorable for ${ctx.sensitiveLabel}—favor parks and side streets away from heavy traffic.`;
+      ? `Shorten outdoor time for ${ctx.sensitiveLabel}; move high-intensity exercise indoors and avoid busy arterial roads.`
+      : ctx.scenario === 'SCENARIO_2_MODERATE'
+        ? `Keep outdoor plans light-to-moderate and monitor ${ctx.sensitiveLabel} for coughing or shortness of breath.`
+        : `Outdoor conditions are favorable for ${ctx.sensitiveLabel}—favor parks and side streets away from heavy traffic.`;
 
   return [
     {
@@ -189,7 +189,8 @@ function buildIndoorRecommendations(ctx: BuilderContext): RecommendationItem[] {
       }`,
       why_it_matters:
         'Cooking fumes, incense, and resuspended floor dust routinely spike indoor PM2.5 above outdoor smog levels.',
-      household_impact: 'Eliminates the largest preventable indoor particulate sources at zero cost.',
+      household_impact:
+        'Eliminates the largest preventable indoor particulate sources at zero cost.',
       community_impact: 'Reduces residential smoke contribution to neighborhood winter haze.',
       measurement_basis: 'EPA indoor particulate source-control guidance',
       benefit_measurement_type: 'estimated',
@@ -199,20 +200,22 @@ function buildIndoorRecommendations(ctx: BuilderContext): RecommendationItem[] {
       title: hasHepa
         ? 'Run True HEPA Filtration on Continuous Medium Fan'
         : hasDiyBox
-        ? 'Position Your DIY Box-Fan Filter in the Main Living/Sleeping Room'
-        : 'Low-Cost DIY Hack: Build a Corsi-Rosenthal Box-Fan Filter + Seal Drafts',
+          ? 'Position Your DIY Box-Fan Filter in the Main Living/Sleeping Room'
+          : 'Low-Cost DIY Hack: Build a Corsi-Rosenthal Box-Fan Filter + Seal Drafts',
       priority: ctx.isElevated ? 'critical' : 'optional',
       category: 'indoor_air',
       costTier: hasHepa ? 'equipment' : 'low_cost_diy',
       action: hasHepa
         ? 'Keep your True HEPA (H13) purifier running continuously in occupied bedrooms/living rooms and seal window/door gaps with rolled damp towels during peak haze.'
         : hasDiyBox
-        ? 'Run your DIY MERV-13 box-fan filter centrally and seal obvious door/window gaps with weatherstripping or rolled towels during inversion hours.'
-        : 'For a fraction of commercial purifier cost, tape MERV-13 furnace filters to a standard 20-inch box fan (Corsi-Rosenthal box) and seal leaky door/window gaps with weatherstripping.',
+          ? 'Run your DIY MERV-13 box-fan filter centrally and seal obvious door/window gaps with weatherstripping or rolled towels during inversion hours.'
+          : 'For a fraction of commercial purifier cost, tape MERV-13 furnace filters to a standard 20-inch box fan (Corsi-Rosenthal box) and seal leaky door/window gaps with weatherstripping.',
       why_it_matters:
         'Mechanical MERV-13/HEPA filtration physically captures fine PM2.5 particles (unlike potted houseplants, which do not meaningfully filter particulates).',
-      household_impact: 'Significantly lowers indoor PM2.5 concentration in bedrooms and family spaces.',
-      community_impact: 'Shareable DIY build workshops help entire apartment blocks afford clean indoor air.',
+      household_impact:
+        'Significantly lowers indoor PM2.5 concentration in bedrooms and family spaces.',
+      community_impact:
+        'Shareable DIY build workshops help entire apartment blocks afford clean indoor air.',
       measurement_basis: 'ASHRAE/EPA mechanical filtration & DIY box-fan efficacy studies',
       benefit_measurement_type: 'estimated',
     },
@@ -231,7 +234,8 @@ function buildEveningRecommendations(ctx: BuilderContext): RecommendationItem[] 
         'Evening cooling increases inversion trapping—avoid burning garden leaves or household trash, prep tomorrow’s transit/carpool plan, and share your neighborhood Clean-Air Bulletin from the Community Hub.',
       why_it_matters:
         'Open biomass burning emits ~8.5 g of PM2.5 per kg burned directly at breathing height during calm winter evenings.',
-      household_impact: 'Keeps overnight bedroom infiltration lower while cooling drops air movement.',
+      household_impact:
+        'Keeps overnight bedroom infiltration lower while cooling drops air movement.',
       community_impact:
         'Coordinated no-burn evenings and school carpools measurably reduce neighborhood peak-hour emissions.',
       measurement_basis: 'EPA AP-42 biomass burning & community behavioral guidance',

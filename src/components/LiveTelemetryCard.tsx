@@ -98,8 +98,14 @@ export function LiveTelemetryCard({
             <span className="text-xs font-normal text-slate-600">µg/m³</span>
           </p>
           <p className="mt-1 text-xs text-slate-600">
-            PM10: <span className="tabular-nums font-semibold">{airQuality?.pollutants.pm10.value ?? '—'}</span> µg/m³ · NO₂:{' '}
-            <span className="tabular-nums font-semibold">{airQuality?.pollutants.no2.value ?? '—'}</span>
+            PM10:{' '}
+            <span className="tabular-nums font-semibold">
+              {airQuality?.pollutants.pm10.value ?? '—'}
+            </span>{' '}
+            µg/m³ · NO₂:{' '}
+            <span className="tabular-nums font-semibold">
+              {airQuality?.pollutants.no2.value ?? '—'}
+            </span>
           </p>
         </div>
 
@@ -113,11 +119,17 @@ export function LiveTelemetryCard({
             </p>
             <p className="flex items-center gap-1.5">
               <Wind className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
-              Wind: <span className="tabular-nums font-semibold">{weather?.windSpeedKmh ?? '—'} km/h</span>
+              Wind:{' '}
+              <span className="tabular-nums font-semibold">
+                {weather?.windSpeedKmh ?? '—'} km/h
+              </span>
             </p>
             <p className="flex items-center gap-1.5">
               <Droplets className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
-              Humidity: <span className="tabular-nums font-semibold">{weather?.relativeHumidityPct ?? '—'}%</span>
+              Humidity:{' '}
+              <span className="tabular-nums font-semibold">
+                {weather?.relativeHumidityPct ?? '—'}%
+              </span>
             </p>
           </div>
         </div>
@@ -131,8 +143,8 @@ export function LiveTelemetryCard({
             {weather?.inversionRisk === 'high'
               ? 'Calm wind + cool moist air traps smog near ground level.'
               : weather?.inversionRisk === 'moderate'
-              ? 'Light wind slows pollutant dispersion during peak hours.'
-              : 'Wind movement helps dilute surface emissions.'}
+                ? 'Light wind slows pollutant dispersion during peak hours.'
+                : 'Wind movement helps dilute surface emissions.'}
           </p>
         </div>
       </div>
@@ -140,7 +152,8 @@ export function LiveTelemetryCard({
       {location.countryCode === 'IN' && (
         <p className="mt-3 text-xs text-slate-600">
           <strong>Scale transparency:</strong> Displaying modeled Open-Meteo{' '}
-          {preferredScale === 'european_aqi' ? 'European AQI' : 'US EPA AQI'}, not official India CPCB National AQI.
+          {preferredScale === 'european_aqi' ? 'European AQI' : 'US EPA AQI'}, not official India
+          CPCB National AQI.
         </p>
       )}
     </section>

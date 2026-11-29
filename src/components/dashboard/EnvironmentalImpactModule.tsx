@@ -31,9 +31,8 @@ export function EnvironmentalImpactModule({
   onLogImpact,
   onClearHistory,
 }: EnvironmentalImpactModuleProps) {
-  const totalCo2 = Math.round(
-    records.reduce((acc, item) => acc + item.co2AvoidedKg, 0) * 100
-  ) / 100;
+  const totalCo2 =
+    Math.round(records.reduce((acc, item) => acc + item.co2AvoidedKg, 0) * 100) / 100;
 
   const today = new Date();
   const last7Days: DailyImpactDatum[] = [];
@@ -58,18 +57,14 @@ export function EnvironmentalImpactModule({
             <p className="text-xs font-bold uppercase tracking-wider text-teal-800">
               Estimated Household Sustainability Ledger
             </p>
-            <h2 className="mt-1 text-xl font-bold text-slate-900">
-              Your Direct Impact Tracker
-            </h2>
+            <h2 className="mt-1 text-xl font-bold text-slate-900">Your Direct Impact Tracker</h2>
           </div>
 
           <div className="rounded-xl border border-teal-200 bg-teal-50 px-4 py-2 text-right">
             <p className="text-[11px] font-semibold uppercase text-teal-900">
               Cumulative Est. CO₂e Avoided
             </p>
-            <p className="tabular-nums text-2xl font-extrabold text-teal-900">
-              {totalCo2} kg
-            </p>
+            <p className="tabular-nums text-2xl font-extrabold text-teal-900">{totalCo2} kg</p>
           </div>
         </div>
 

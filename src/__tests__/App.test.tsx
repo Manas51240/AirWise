@@ -7,8 +7,12 @@ import { CitySearchInput } from '../components/CitySearchInput';
 import { InfoModal } from '../components/InfoModal';
 import { AirQualityForecastChart } from '../components/charts/AirQualityForecastChart';
 import { CommunityHubModule } from '../components/dashboard/CommunityHubModule';
+import { DashboardOverview } from '../components/dashboard/DashboardOverview';
+import { EnvironmentalImpactModule } from '../components/dashboard/EnvironmentalImpactModule';
 import { IndoorAirModule } from '../components/dashboard/IndoorAirModule';
+import { RecommendationsPanel } from '../components/dashboard/RecommendationsPanel';
 import { SustainableCommuteModule } from '../components/dashboard/SustainableCommuteModule';
+import { GeminiChatPanel } from '../components/chat/GeminiChatPanel';
 import { OnboardingProfileForm } from '../components/forms/OnboardingProfileForm';
 import { DEFAULT_FILTER_STATE, PRESET_CITIES } from '../services/storageService';
 import type { AirQualityResponse, WeatherResponse } from '../types/airwise';
@@ -219,7 +223,7 @@ describe('AirWise Commons UI & WCAG Accessibility Suite', () => {
     expect(landingAxe.violations).toEqual([]);
 
     await user.click(screen.getByRole('button', { name: /Open Action Workspace/i }));
-    expect(screen.getByRole('tablist')).toBeInTheDocument();
+    expect(await screen.findByRole('tablist')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
 
     const workspaceAxe = await axe.run(container, AXE_JSDOM_CONFIG);
@@ -284,7 +288,10 @@ describe('AirWise Commons UI & WCAG Accessibility Suite', () => {
     await waitFor(() => {
       expect(screen.getByText(/Shareable Neighborhood Clean-Air Bulletin/i)).toBeInTheDocument();
     });
-    expect(await axe.run(communityView.container, AXE_JSDOM_CONFIG)).toHaveProperty('violations', []);
+    expect(await axe.run(communityView.container, AXE_JSDOM_CONFIG)).toHaveProperty(
+      'violations',
+      []
+    );
 
     const chartView = render(
       <AirQualityForecastChart
@@ -317,5 +324,110 @@ describe('AirWise Commons UI & WCAG Accessibility Suite', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     await user.keyboard('{Escape}');
     expect(onClose).toHaveBeenCalled();
+  });
+
+  it('renders RecommendationsPanel, GeminiChatPanel, DashboardOverview & EnvironmentalImpactModule cleanly', async () => {
+    const user = userEvent.setup();
+    const onLog = vi.fn();
+    const onClear = vi.fn();
+
+    const overviewView = render(
+      <DashboardOverview
+        location={PRESET_CITIES[0]}
+        airQuality={MOCK_AQ}
+        weather={MOCK_WX}
+        preferredScale="us_aqi"
+        loading={false}
+        error=""
+        onSelectLocation={() => {}}
+        onRefresh={() => {}}
+      />
+    );
+    expect(screen.getByText(/24-Hour Local Air Quality Trend/i)).toBeInTheDocument();
+    expect(await axe.run(overviewView.container, AXE_JSDOM_CONFIG)).toHaveProperty(
+      'violations',
+      []
+    );
+
+    const impactView = render(
+      <EnvironmentalImpactModule records={[]} onLogImpact={onLog} onClearHistory={onClear} />
+    );
+    await user.click(screen.getByRole('button', { name: /Used metro\/bus/i }));
+    expect(onLog).toHaveBeenCalled();
+    expect(await axe.run(impactView.container, AXE_JSDOM_CONFIG)).toHaveProperty('violations', []);
+
+    const planView = render(
+      <RecommendationsPanel
+        bundle={{
+          reliable: true,
+          scenario: 'SCENARIO_4_SEVERE',
+          scenarioTitle: 'Severe Winter Smog',
+          scaleUsed: 'us_aqi',
+          scaleName: 'US EPA AQI',
+          aqiValue: 165,
+          aqiCategory: 'Unhealthy',
+          severity: 'severe',
+          decisionBasis: 'US EPA AQI: 165',
+          generatedAt: new Date().toISOString(),
+          dataValidation: {
+            airQualityStatus: 'valid',
+            weatherStatus: 'valid',
+            confidence: 'high',
+            warnings: [],
+          },
+          weatherModifiers: ['High thermal inversion risk'],
+          cleanAirWindow: {
+            localTimeLabel: '2:00 PM',
+            pm25: 44,
+            usAqi: 120,
+            europeanAqi: 52,
+            summary: '2:00 PM (Nov 29)',
+          },
+          safetyRulesLocked: [],
+          sections: [
+            {
+              period: 'morning',
+              label: 'Morning',
+              timeWindow: '6:00 AM – 10:00 AM',
+              recommendations: [
+                {
+                  id: 'r1',
+                  title: 'Hold Morning Window Opening',
+                  priority: 'critical',
+                  category: 'routine',
+                  costTier: 'free',
+                  action: 'Keep windows sealed until midday.',
+                  why_it_matters: 'Inversion traps smog.',
+                  household_impact: 'Lowers indoor PM2.5.',
+                  community_impact: 'Shared clean-air window.',
+                  measurement_basis: 'EPA',
+                  benefit_measurement_type: 'estimated',
+                },
+              ],
+            },
+          ],
+        }}
+        loading={false}
+        explanation={null}
+        explaining={false}
+        explainError=""
+        onExplainPlan={() => {}}
+      />
+    );
+    expect(screen.getByText(/Hold Morning Window Opening/i)).toBeInTheDocument();
+    expect(await axe.run(planView.container, AXE_JSDOM_CONFIG)).toHaveProperty('violations', []);
+
+    const chatView = render(
+      <GeminiChatPanel
+        location={PRESET_CITIES[0]}
+        airQuality={MOCK_AQ}
+        weather={MOCK_WX}
+        profile={null}
+        preferredScale="us_aqi"
+        aiConfigured={true}
+      />
+    );
+    expect(screen.getByText(/Gemini Live \+ Locked Rules/i)).toBeInTheDocument();
+    expect(await axe.run(chatView.container, AXE_JSDOM_CONFIG)).toHaveProperty('violations', []);
   });
 });

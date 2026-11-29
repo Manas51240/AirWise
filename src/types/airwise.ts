@@ -10,27 +10,15 @@ export type DecisionScenarioId =
   | 'UNAVAILABLE';
 
 export type CommuteMethod =
-  | 'private_vehicle'
-  | 'carpool'
-  | 'public_transit'
-  | 'cycling'
-  | 'walking'
-  | 'remote';
+  'private_vehicle' | 'carpool' | 'public_transit' | 'cycling' | 'walking' | 'remote';
 
 export type WorkArrangement = 'on_site' | 'hybrid' | 'remote';
 
 export type IndoorFacility =
-  | 'hepa_purifier'
-  | 'diy_box_fan'
-  | 'kitchen_exhaust'
-  | 'ac_recirculation'
-  | 'cross_ventilation';
+  'hepa_purifier' | 'diy_box_fan' | 'kitchen_exhaust' | 'ac_recirculation' | 'cross_ventilation';
 
 export type OutdoorPreference =
-  | 'walking'
-  | 'running_exercise'
-  | 'school_commute'
-  | 'playgrounds_parks';
+  'walking' | 'running_exercise' | 'school_commute' | 'playgrounds_parks';
 
 export type BudgetTier = 'zero_cost_first' | 'low_cost_diy' | 'all_options';
 

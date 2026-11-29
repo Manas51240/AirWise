@@ -1,13 +1,7 @@
 import { AlertOctagon, AlertTriangle, CheckCircle2, HelpCircle, ShieldAlert } from 'lucide-react';
 import type { CostTier, SeverityLevel } from '../types/airwise';
 
-export function SeverityBadge({
-  severity,
-  label,
-}: {
-  severity: SeverityLevel;
-  label: string;
-}) {
+export function SeverityBadge({ severity, label }: { severity: SeverityLevel; label: string }) {
   const styles: Record<SeverityLevel, string> = {
     good: 'bg-emerald-50 text-emerald-900 border-emerald-300',
     moderate: 'bg-amber-50 text-amber-950 border-amber-300',
@@ -20,12 +14,12 @@ export function SeverityBadge({
     severity === 'good'
       ? CheckCircle2
       : severity === 'moderate'
-      ? AlertTriangle
-      : severity === 'poor'
-      ? ShieldAlert
-      : severity === 'severe'
-      ? AlertOctagon
-      : HelpCircle;
+        ? AlertTriangle
+        : severity === 'poor'
+          ? ShieldAlert
+          : severity === 'severe'
+            ? AlertOctagon
+            : HelpCircle;
 
   return (
     <span

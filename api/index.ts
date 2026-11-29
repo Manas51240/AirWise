@@ -10,10 +10,7 @@ const appPromise = createApp({
 /**
  * Vercel serverless entrypoint delegating `/api/*` requests to the Express app.
  */
-export default async function handler(
-  req: IncomingMessage,
-  res: ServerResponse
-): Promise<void> {
+export default async function handler(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const app = await appPromise;
   app(req as Request, res as Response);
 }

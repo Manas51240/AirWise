@@ -40,20 +40,20 @@ export function AirQualityForecastChart({
   if (!hasValidPoints) {
     return (
       <div className="flex h-56 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 p-6 text-center text-xs text-slate-600">
-        24-hour {metricMode === 'aqi' ? 'AQI' : 'PM2.5'} forecast is currently unavailable for this location.
+        24-hour {metricMode === 'aqi' ? 'AQI' : 'PM2.5'} forecast is currently unavailable for this
+        location.
       </div>
     );
   }
 
   const dataKey = metricMode === 'aqi' ? 'aqi' : 'pm25';
-  const threshold =
-    metricMode === 'pm25' ? 35.5 : scale === 'european_aqi' ? 40 : 100;
+  const threshold = metricMode === 'pm25' ? 35.5 : scale === 'european_aqi' ? 40 : 100;
   const thresholdLabel =
     metricMode === 'pm25'
       ? '35.5 µg/m³ Sensitive'
       : scale === 'european_aqi'
-      ? '40 EU AQI Moderate+'
-      : '100 US AQI Sensitive';
+        ? '40 EU AQI Moderate+'
+        : '100 US AQI Sensitive';
 
   return (
     <div className="space-y-3">
@@ -91,7 +91,12 @@ export function AirQualityForecastChart({
               tickLine={false}
               interval={3}
             />
-            <YAxis tick={{ fontSize: 11, fill: '#334155' }} tickLine={false} axisLine={false} width={44} />
+            <YAxis
+              tick={{ fontSize: 11, fill: '#334155' }}
+              tickLine={false}
+              axisLine={false}
+              width={44}
+            />
             <Tooltip
               formatter={(value: unknown) => {
                 if (value === null || value === undefined) return ['Unavailable', ''];
@@ -130,12 +135,18 @@ export function AirQualityForecastChart({
             <caption className="sr-only">24-hour local air quality forecast</caption>
             <thead className="bg-slate-100 text-slate-800">
               <tr>
-                <th scope="col" className="px-3 py-2">Date</th>
-                <th scope="col" className="px-3 py-2">Local Time ({timezone})</th>
+                <th scope="col" className="px-3 py-2">
+                  Date
+                </th>
+                <th scope="col" className="px-3 py-2">
+                  Local Time ({timezone})
+                </th>
                 <th scope="col" className="px-3 py-2">
                   {scale === 'european_aqi' ? 'EU AQI' : 'US AQI'}
                 </th>
-                <th scope="col" className="px-3 py-2">PM2.5 (µg/m³)</th>
+                <th scope="col" className="px-3 py-2">
+                  PM2.5 (µg/m³)
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 bg-white">

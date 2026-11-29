@@ -1,5 +1,14 @@
 import { useEffect, useState } from 'react';
-import { ShieldAlert, CheckCircle2, PlusCircle, Car, Bus, Bike, Footprints, Users } from 'lucide-react';
+import {
+  ShieldAlert,
+  CheckCircle2,
+  PlusCircle,
+  Car,
+  Bus,
+  Bike,
+  Footprints,
+  Users,
+} from 'lucide-react';
 import { calculateCommute } from '../../services/apiClient';
 import type {
   AirQualityResponse,
@@ -29,9 +38,7 @@ export function SustainableCommuteModule({
   onLogImpact,
 }: SustainableCommuteModuleProps) {
   const [distanceKm, setDistanceKm] = useState<number>(
-    profile?.commuteDistanceKm && profile.commuteDistanceKm > 0
-      ? profile.commuteDistanceKm
-      : 8
+    profile?.commuteDistanceKm && profile.commuteDistanceKm > 0 ? profile.commuteDistanceKm : 8
   );
   const [roundTrip, setRoundTrip] = useState(true);
   const [result, setResult] = useState<CommuteCalculationResponse | null>(null);
@@ -77,7 +84,10 @@ export function SustainableCommuteModule({
 
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="commute-distance" className="block text-xs font-semibold text-slate-700">
+            <label
+              htmlFor="commute-distance"
+              className="block text-xs font-semibold text-slate-700"
+            >
               One-Way Distance (km)
             </label>
             <input
@@ -130,7 +140,10 @@ export function SustainableCommuteModule({
         )}
 
         {loggedMsg && (
-          <p role="status" className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-emerald-800">
+          <p
+            role="status"
+            className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-emerald-800"
+          >
             <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
             <span>{loggedMsg}</span>
           </p>

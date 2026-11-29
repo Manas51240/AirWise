@@ -4,10 +4,7 @@ import type {
   CommuteMethod,
   CommuteOptionEvaluation,
 } from '../../src/types/airwise.js';
-import {
-  AQI_OUTDOOR_EXERCISE_CUTOFF,
-  DEFAULT_EMISSION_FACTORS,
-} from '../config/constants.js';
+import { AQI_OUTDOOR_EXERCISE_CUTOFF, DEFAULT_EMISSION_FACTORS } from '../config/constants.js';
 
 const MODE_LABELS: Record<Exclude<CommuteMethod, 'remote'>, string> = {
   private_vehicle: 'Private Vehicle (Solo Car)',
@@ -44,22 +41,13 @@ export function calculateSustainableCommute(params: {
       params.customFactors?.private_vehicle,
       DEFAULT_EMISSION_FACTORS.private_vehicle
     ),
-    carpool: sanitizeFactor(
-      params.customFactors?.carpool,
-      DEFAULT_EMISSION_FACTORS.carpool
-    ),
+    carpool: sanitizeFactor(params.customFactors?.carpool, DEFAULT_EMISSION_FACTORS.carpool),
     public_transit: sanitizeFactor(
       params.customFactors?.public_transit,
       DEFAULT_EMISSION_FACTORS.public_transit
     ),
-    cycling: sanitizeFactor(
-      params.customFactors?.cycling,
-      DEFAULT_EMISSION_FACTORS.cycling
-    ),
-    walking: sanitizeFactor(
-      params.customFactors?.walking,
-      DEFAULT_EMISSION_FACTORS.walking
-    ),
+    cycling: sanitizeFactor(params.customFactors?.cycling, DEFAULT_EMISSION_FACTORS.cycling),
+    walking: sanitizeFactor(params.customFactors?.walking, DEFAULT_EMISSION_FACTORS.walking),
   };
 
   const aqMissing = params.usAqi === null && params.pm25 === null;
@@ -67,16 +55,12 @@ export function calculateSustainableCommute(params: {
     (params.usAqi !== null && params.usAqi >= AQI_OUTDOOR_EXERCISE_CUTOFF.US_AQI) ||
     (params.pm25 !== null && params.pm25 >= AQI_OUTDOOR_EXERCISE_CUTOFF.PM25);
 
-  const baselineCarEmissionsKg = round2(
-    (effectiveDistanceKm * factors.private_vehicle) / 1000
-  );
+  const baselineCarEmissionsKg = round2((effectiveDistanceKm * factors.private_vehicle) / 1000);
 
   const rawOptions: CommuteOptionEvaluation[] = MODES_ORDER.map((method) => {
     const factor = factors[method];
     const tripEmissionsKg = round2((effectiveDistanceKm * factor) / 1000);
-    const co2AvoidedVsCarKg = round2(
-      Math.max(0, baselineCarEmissionsKg - tripEmissionsKg)
-    );
+    const co2AvoidedVsCarKg = round2(Math.max(0, baselineCarEmissionsKg - tripEmissionsKg));
 
     const isActiveOutdoor = method === 'walking' || method === 'cycling';
     let outdoorSuitable = true;
@@ -92,8 +76,7 @@ export function calculateSustainableCommute(params: {
         suitabilityNote =
           'Live air-quality data unavailable — refresh telemetry before choosing active outdoor travel.';
       } else if (method === 'walking' && distanceKm > 4) {
-        suitabilityNote =
-          'Air quality is suitable, though >4 km one-way may be lengthy on foot.';
+        suitabilityNote = 'Air quality is suitable, though >4 km one-way may be lengthy on foot.';
       } else if (method === 'cycling' && distanceKm > 18) {
         suitabilityNote =
           'Air quality is suitable, though >18 km one-way may be practical only for e-bikes or transit combos.';
@@ -129,8 +112,7 @@ export function calculateSustainableCommute(params: {
       : rawOptions.filter((opt) => opt.outdoorSuitable);
 
   const bestOption =
-    [...fallbackPool].sort((a, b) => a.tripEmissionsKg - b.tripEmissionsKg)[0] ??
-    rawOptions[2];
+    [...fallbackPool].sort((a, b) => a.tripEmissionsKg - b.tripEmissionsKg)[0] ?? rawOptions[2];
 
   const options = rawOptions.map((opt) => ({
     ...opt,
@@ -140,8 +122,8 @@ export function calculateSustainableCommute(params: {
   const aqiGuardrailMessage = aqiUnsafeForOutdoor
     ? 'Live AQI guardrail active (US AQI >= 101 or PM2.5 >= 35.5 µg/m³): walking and cycling are disabled to protect lung health; enclosed public transit or carpooling is recommended.'
     : aqMissing
-    ? 'Live air-quality reading unavailable: active outdoor modes are paused until live telemetry loads.'
-    : 'Air quality is within safe range for active outdoor commuting.';
+      ? 'Live air-quality reading unavailable: active outdoor modes are paused until live telemetry loads.'
+      : 'Air quality is within safe range for active outdoor commuting.';
 
   return {
     distanceKm: round2(distanceKm),
