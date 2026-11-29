@@ -30,7 +30,6 @@ export function CommunityHubModule({
 
   useEffect(() => {
     let active = true;
-    setError('');
     estimateCommunityImpact({
       participatingHouseholds: households,
       avgCommuteDistanceKm: avgKm,
@@ -40,7 +39,10 @@ export function CommunityHubModule({
       usAqi: airQuality?.usAqi.value ?? null,
     })
       .then((res) => {
-        if (active) setEstimate(res);
+        if (active) {
+          setError('');
+          setEstimate(res);
+        }
       })
       .catch((err) => {
         if (active) setError(err instanceof Error ? err.message : 'Unable to estimate community impact.');

@@ -91,6 +91,7 @@ export function WorkspacePage(props: WorkspacePageProps) {
 
   return (
     <div className="space-y-6">
+      <h1 className="sr-only">AirWise Commons Action Workspace</h1>
       <div
         role="tablist"
         aria-label="AirWise workspace sections"

@@ -11,10 +11,7 @@ import type {
   WeatherResponse,
 } from '../../src/types/airwise.js';
 import { createRateLimiter } from '../middleware/rateLimit.js';
-import {
-  airQualityProvider,
-  getCachedAirQuality,
-} from '../services/airQualityService.js';
+import { airQualityProvider, getCachedAirQuality } from '../services/airQualityService.js';
 import { calculateCommunityImpact } from '../services/communityService.js';
 import { calculateSustainableCommute } from '../services/environmentalImpactService.js';
 import {
@@ -49,9 +46,15 @@ const aiLimiter = createRateLimiter({
   message: 'Too many AI assistant requests in one minute. Please pause briefly.',
 });
 
+function sendUpstreamError(res: Response, err: unknown, fallbackMessage: string): void {
+  const message = err instanceof Error ? err.message : fallbackMessage;
+  const status = (err as Error & { statusCode?: number }).statusCode ?? 502;
+  res.status(status).json({ error: message });
+}
+
 /**
- * Resolves authoritative server telemetry for a location from cache (or fresh fetch if needed)
- * before falling back to validated snapshot payloads.
+ * Resolves authoritative server telemetry for a location from cache (or live fetch)
+ * before falling back to request-supplied snapshots.
  */
 async function resolveTelemetryForRequest(body: Record<string, unknown>): Promise<{
   location: SelectedLocation | null;
@@ -68,16 +71,8 @@ async function resolveTelemetryForRequest(body: Record<string, unknown>): Promis
   let weather: WeatherResponse | null = null;
 
   if (location) {
-    airQuality = getCachedAirQuality(
-      location.latitude,
-      location.longitude,
-      location.timezone
-    );
-    weather = getCachedWeather(
-      location.latitude,
-      location.longitude,
-      location.timezone
-    );
+    airQuality = getCachedAirQuality(location.latitude, location.longitude, location.timezone);
+    weather = getCachedWeather(location.latitude, location.longitude, location.timezone);
 
     if (!airQuality && !body.airQuality) {
       try {
@@ -87,7 +82,7 @@ async function resolveTelemetryForRequest(body: Record<string, unknown>): Promis
           { countryCode: location.countryCode, timezone: location.timezone }
         );
       } catch {
-        // Handled cleanly by deterministic validator
+        // Missing telemetry is handled fail-closed by telemetryValidation
       }
     }
     if (!weather && !body.weather) {
@@ -96,7 +91,7 @@ async function resolveTelemetryForRequest(body: Record<string, unknown>): Promis
           timezone: location.timezone,
         });
       } catch {
-        // Handled cleanly by deterministic validator
+        // Unavailable weather degrades confidence cleanly without blocking AQ guidance
       }
     }
   }
@@ -109,6 +104,44 @@ async function resolveTelemetryForRequest(body: Record<string, unknown>): Promis
   }
 
   return { location, airQuality, weather };
+}
+
+/**
+ * Shared parser for recommendation, explain, and chat endpoints.
+ */
+async function parseContextRequest(
+  req: Request,
+  res: Response,
+  invalidLabel: string
+): Promise<{
+  body: Record<string, unknown>;
+  profile: UserProfile | null;
+  preferredScale: AqiScale;
+  location: SelectedLocation | null;
+  airQuality: AirQualityResponse | null;
+  weather: WeatherResponse | null;
+} | null> {
+  const body = req.body as Record<string, unknown> | undefined;
+  if (!body || typeof body !== 'object') {
+    res.status(400).json({ error: `Invalid ${invalidLabel} request body.` });
+    return null;
+  }
+
+  let profile: UserProfile | null = null;
+  if (body.profile) {
+    const check = validateUserProfile(body.profile);
+    if (check.errors.length > 0) {
+      res.status(400).json({ error: check.errors[0], details: check.errors });
+      return null;
+    }
+    profile = check.profile;
+  }
+
+  const preferredScale: AqiScale =
+    body.preferredScale === 'european_aqi' ? 'european_aqi' : 'us_aqi';
+
+  const telemetry = await resolveTelemetryForRequest(body);
+  return { body, profile, preferredScale, ...telemetry };
 }
 
 router.get('/health', (_req: Request, res: Response) => {
@@ -127,9 +160,7 @@ router.get('/health', (_req: Request, res: Response) => {
 router.get('/geocode', standardLimiter, async (req: Request, res: Response) => {
   const query = sanitizeText(req.query.q, 80);
   if (query.length < 2) {
-    res.status(400).json({
-      error: 'Please enter at least 2 characters to search for a city.',
-    });
+    res.status(400).json({ error: 'Please enter at least 2 characters to search for a city.' });
     return;
   }
 
@@ -137,16 +168,13 @@ router.get('/geocode', standardLimiter, async (req: Request, res: Response) => {
     const result = await searchLocations(query);
     res.json(result);
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Failed to search locations.';
-    const explicitStatus = (err as Error & { statusCode?: number }).statusCode;
-    res.status(explicitStatus ?? 502).json({ error: message });
+    sendUpstreamError(res, err, 'Failed to search locations.');
   }
 });
 
 router.get('/environment', standardLimiter, async (req: Request, res: Response) => {
   const lat = parseLatitude(req.query.lat);
   const lon = parseLongitude(req.query.lon);
-
   if (lat === null || lon === null) {
     res.status(400).json({
       error: 'Valid latitude (-90 to 90) and longitude (-180 to 180) are required.',
@@ -154,18 +182,13 @@ router.get('/environment', standardLimiter, async (req: Request, res: Response) 
     return;
   }
 
-  const cityName = sanitizeText(req.query.city, 80) || 'Selected Location';
-  const admin1 = sanitizeText(req.query.admin1, 80) || undefined;
-  const country = sanitizeText(req.query.country, 80) || 'Unknown';
-  const countryCode = sanitizeText(req.query.countryCode, 6).toUpperCase();
   const timezone = sanitizeTimezone(req.query.timezone);
   const bypassCache = req.query.refresh === 'true';
-
   const location: SelectedLocation = {
-    name: cityName,
-    admin1,
-    country,
-    countryCode,
+    name: sanitizeText(req.query.city, 80) || 'Selected Location',
+    admin1: sanitizeText(req.query.admin1, 80) || undefined,
+    country: sanitizeText(req.query.country, 80) || 'Unknown',
+    countryCode: sanitizeText(req.query.countryCode, 6).toUpperCase(),
     latitude: lat,
     longitude: lon,
     timezone,
@@ -173,7 +196,7 @@ router.get('/environment', standardLimiter, async (req: Request, res: Response) 
 
   const [aqOutcome, wxOutcome] = await Promise.allSettled([
     airQualityProvider.fetchAirQuality(lat, lon, {
-      countryCode,
+      countryCode: location.countryCode,
       timezone,
       bypassCache,
     }),
@@ -181,34 +204,23 @@ router.get('/environment', standardLimiter, async (req: Request, res: Response) 
   ]);
 
   const errors: EnvironmentBundle['errors'] = {};
-  let airQuality: AirQualityResponse | null = null;
-  let weather: WeatherResponse | null = null;
+  const airQuality = aqOutcome.status === 'fulfilled' ? aqOutcome.value : null;
+  const weather = wxOutcome.status === 'fulfilled' ? wxOutcome.value : null;
 
-  if (aqOutcome.status === 'fulfilled') {
-    airQuality = aqOutcome.value;
-  } else {
+  if (aqOutcome.status === 'rejected') {
     errors.airQuality =
       aqOutcome.reason instanceof Error
         ? aqOutcome.reason.message
         : 'Unable to fetch live air-quality data.';
   }
-
-  if (wxOutcome.status === 'fulfilled') {
-    weather = wxOutcome.value;
-  } else {
+  if (wxOutcome.status === 'rejected') {
     errors.weather =
       wxOutcome.reason instanceof Error
         ? wxOutcome.reason.message
         : 'Unable to fetch live weather data.';
   }
 
-  const bundle: EnvironmentBundle = {
-    location,
-    airQuality,
-    weather,
-    errors,
-  };
-
+  const bundle: EnvironmentBundle = { location, airQuality, weather, errors };
   if (!airQuality && !weather) {
     res.status(502).json({
       error:
@@ -224,72 +236,34 @@ router.get('/environment', standardLimiter, async (req: Request, res: Response) 
 });
 
 router.post('/recommendations', standardLimiter, async (req: Request, res: Response) => {
-  const body = req.body as Record<string, unknown> | undefined;
-  if (!body || typeof body !== 'object') {
-    res.status(400).json({ error: 'Invalid recommendation request body.' });
-    return;
-  }
+  const ctx = await parseContextRequest(req, res, 'recommendation');
+  if (!ctx) return;
 
-  let validatedProfile: UserProfile | null = null;
-  if (body.profile) {
-    const check = validateUserProfile(body.profile);
-    if (check.errors.length > 0) {
-      res.status(400).json({ error: check.errors[0], details: check.errors });
-      return;
-    }
-    validatedProfile = check.profile;
-  }
-
-  const preferredScale: AqiScale =
-    body.preferredScale === 'european_aqi' ? 'european_aqi' : 'us_aqi';
-
-  const { airQuality, weather } = await resolveTelemetryForRequest(body);
-
-  const bundle = generateDeterministicRecommendations({
-    airQuality,
-    weather,
-    profile: validatedProfile,
-    preferredScale,
-  });
-
-  res.json(bundle);
+  res.json(
+    generateDeterministicRecommendations({
+      airQuality: ctx.airQuality,
+      weather: ctx.weather,
+      profile: ctx.profile,
+      preferredScale: ctx.preferredScale,
+    })
+  );
 });
 
 router.post('/recommendations/explain', aiLimiter, async (req: Request, res: Response) => {
-  const body = req.body as Record<string, unknown> | undefined;
-  if (!body || typeof body !== 'object') {
-    res.status(400).json({ error: 'Invalid explanation request body.' });
-    return;
-  }
-
-  let validatedProfile: UserProfile | null = null;
-  if (body.profile) {
-    const check = validateUserProfile(body.profile);
-    if (check.errors.length > 0) {
-      res.status(400).json({ error: check.errors[0], details: check.errors });
-      return;
-    }
-    validatedProfile = check.profile;
-  }
-
-  const preferredScale: AqiScale =
-    body.preferredScale === 'european_aqi' ? 'european_aqi' : 'us_aqi';
-
-  const { location, airQuality, weather } = await resolveTelemetryForRequest(body);
+  const ctx = await parseContextRequest(req, res, 'recommendation explanation');
+  if (!ctx) return;
 
   try {
     const result = await explainRecommendationBundle({
-      location,
-      airQuality,
-      weather,
-      profile: validatedProfile,
-      preferredScale,
+      location: ctx.location,
+      airQuality: ctx.airQuality,
+      weather: ctx.weather,
+      profile: ctx.profile,
+      preferredScale: ctx.preferredScale,
     });
     res.json(result);
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Unable to generate explanation.';
-    const status = (err as Error & { statusCode?: number }).statusCode ?? 502;
-    res.status(status).json({ error: message });
+    sendUpstreamError(res, err, 'Unable to generate explanation.');
   }
 });
 
@@ -302,15 +276,9 @@ router.post('/commute/calculate', standardLimiter, (req: Request, res: Response)
 
   const distanceKm = parseBoundedNumber(body.distanceKm, 0.1, 250);
   if (distanceKm === null) {
-    res.status(400).json({
-      error: 'One-way commute distance must be between 0.1 and 250 km.',
-    });
+    res.status(400).json({ error: 'One-way commute distance must be between 0.1 and 250 km.' });
     return;
   }
-
-  const roundTrip = body.roundTrip !== false;
-  const usAqi = parseBoundedNumber(body.usAqi, 0, 500);
-  const pm25 = parseBoundedNumber(body.pm25, 0, 2000);
 
   const customFactors: Partial<CommuteEmissionFactors> = {};
   if (body.customFactors && typeof body.customFactors === 'object') {
@@ -328,15 +296,15 @@ router.post('/commute/calculate', standardLimiter, (req: Request, res: Response)
     }
   }
 
-  const result = calculateSustainableCommute({
-    distanceKm,
-    roundTrip,
-    usAqi,
-    pm25,
-    customFactors,
-  });
-
-  res.json(result);
+  res.json(
+    calculateSustainableCommute({
+      distanceKm,
+      roundTrip: body.roundTrip !== false,
+      usAqi: parseBoundedNumber(body.usAqi, 0, 500),
+      pm25: parseBoundedNumber(body.pm25, 0, 2000),
+      customFactors,
+    })
+  );
 });
 
 router.post('/community/estimate', standardLimiter, (req: Request, res: Response) => {
@@ -364,49 +332,30 @@ router.post('/community/estimate', standardLimiter, (req: Request, res: Response
     return;
   }
 
-  const usAqi = parseBoundedNumber(body.usAqi, 0, 500);
-  const locationName = sanitizeText(body.locationName, 60);
-
-  const result = calculateCommunityImpact({
-    participatingHouseholds,
-    avgCommuteDistanceKm,
-    schoolCarpoolDaysPerWeek,
-    cleanBurnAvoidedKgPerWeek,
-    locationName,
-    usAqi,
-  });
-
-  res.json(result);
+  res.json(
+    calculateCommunityImpact({
+      participatingHouseholds,
+      avgCommuteDistanceKm,
+      schoolCarpoolDaysPerWeek,
+      cleanBurnAvoidedKgPerWeek,
+      locationName: sanitizeText(body.locationName, 60),
+      usAqi: parseBoundedNumber(body.usAqi, 0, 500),
+    })
+  );
 });
 
 router.post('/chat', aiLimiter, async (req: Request, res: Response) => {
-  const body = req.body as Record<string, unknown> | undefined;
-  if (!body || typeof body !== 'object') {
-    res.status(400).json({ error: 'Invalid chat request body.' });
-    return;
-  }
+  const ctx = await parseContextRequest(req, res, 'chat');
+  if (!ctx) return;
 
-  const message = sanitizeText(body.message, 500);
+  const message = sanitizeText(ctx.body.message, 500);
   if (!message) {
     res.status(400).json({ error: 'Please enter a non-empty question.' });
     return;
   }
 
-  let validatedProfile: UserProfile | null = null;
-  if (body.profile) {
-    const check = validateUserProfile(body.profile);
-    if (check.errors.length > 0) {
-      res.status(400).json({ error: check.errors[0], details: check.errors });
-      return;
-    }
-    validatedProfile = check.profile;
-  }
-
-  const preferredScale: AqiScale =
-    body.preferredScale === 'european_aqi' ? 'european_aqi' : 'us_aqi';
-
-  const history: ChatTurn[] = Array.isArray(body.history)
-    ? body.history
+  const history: ChatTurn[] = Array.isArray(ctx.body.history)
+    ? ctx.body.history
         .filter(
           (item): item is ChatTurn =>
             Boolean(item) &&
@@ -417,23 +366,19 @@ router.post('/chat', aiLimiter, async (req: Request, res: Response) => {
         .slice(-10)
     : [];
 
-  const { location, airQuality, weather } = await resolveTelemetryForRequest(body);
-
   try {
     const reply = await generateGroundedChatReply({
       message,
       history,
-      location,
-      profile: validatedProfile,
-      preferredScale,
-      airQuality,
-      weather,
+      location: ctx.location,
+      profile: ctx.profile,
+      preferredScale: ctx.preferredScale,
+      airQuality: ctx.airQuality,
+      weather: ctx.weather,
     });
     res.json(reply);
   } catch (err) {
-    const errMsg = err instanceof Error ? err.message : 'Unable to generate chat response.';
-    const status = (err as Error & { statusCode?: number }).statusCode ?? 502;
-    res.status(status).json({ error: errMsg });
+    sendUpstreamError(res, err, 'Unable to generate chat response.');
   }
 });
 

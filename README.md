@@ -66,11 +66,13 @@ airwise-commons/
 │   │   ├── airQualityService.ts        # Open-Meteo AQ client + local timezone hourly slice
 │   │   ├── weatherService.ts           # Open-Meteo weather + thermal inversion risk
 │   │   ├── geocodingService.ts         # City search + IANA timezone lookup
-│   │   ├── recommendationService.ts    # Validation gate + 4-scenario decision engine
+│   │   ├── recommendationService.ts    # Scale-aware scenario classifier & orchestrator
+│   │   ├── recommendationBuilders.ts   # Modular 5-period cost-tiered routine builders
+│   │   ├── telemetryValidation.ts      # Fail-closed bounds, freshness & weather checks
 │   │   ├── environmentalImpactService.ts # 5-mode commute CO2e + AQI guardrail
 │   │   ├── communityService.ts         # Neighborhood carpool/no-burn estimator & bulletin
 │   │   ├── geminiService.ts            # Grounded Gemini explainer & chat + fallback
-│   │   └── __tests__/                  # Unit + HTTP integration tests (node:test)
+│   │   └── __tests__/                  # Unit, cache/rate-limit & HTTP integration tests
 │   └── utils/
 │       ├── cache.ts                    # Bounded TTL/LRU in-memory cache
 │       ├── timezone.ts                 # Safe IANA local time formatter

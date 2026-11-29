@@ -11,6 +11,10 @@ import type {
   UserProfile,
   WorkArrangement,
 } from '../../types/airwise';
+import {
+  INDOOR_FACILITY_OPTIONS,
+  OUTDOOR_PREFERENCE_OPTIONS,
+} from '../../data/profileOptions';
 import { CitySearchInput } from '../CitySearchInput';
 
 interface OnboardingProfileFormProps {
@@ -305,15 +309,7 @@ export function OnboardingProfileForm({
           Available Indoor Air Facilities
         </legend>
         <div className="flex flex-wrap gap-2">
-          {(
-            [
-              ['kitchen_exhaust', 'Kitchen Exhaust Fan'],
-              ['cross_ventilation', 'Cross-Ventilation Windows'],
-              ['diy_box_fan', 'DIY Box-Fan Filter'],
-              ['hepa_purifier', 'True HEPA Purifier'],
-              ['ac_recirculation', 'AC Recirculation Mode'],
-            ] as const
-          ).map(([id, label]) => (
+          {INDOOR_FACILITY_OPTIONS.map(({ id, label }) => (
             <label
               key={id}
               className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-800"
@@ -335,14 +331,7 @@ export function OnboardingProfileForm({
           Typical Outdoor Activities
         </legend>
         <div className="flex flex-wrap gap-2">
-          {(
-            [
-              ['walking', 'Daily Walks'],
-              ['running_exercise', 'Outdoor Exercise'],
-              ['school_commute', 'School Drop-Off / Walk'],
-              ['playgrounds_parks', 'Parks & Playgrounds'],
-            ] as const
-          ).map(([id, label]) => (
+          {OUTDOOR_PREFERENCE_OPTIONS.map(({ id, label }) => (
             <label
               key={id}
               className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-800"

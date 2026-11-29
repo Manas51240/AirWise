@@ -95,15 +95,33 @@ export function App() {
   );
 
   useEffect(() => {
-    void loadEnvForLocation(location, false);
-  }, [location, loadEnvForLocation]);
+    let active = true;
+    fetchEnvironment(location, false)
+      .then((bundle) => {
+        if (!active) return;
+        setAirQuality(bundle.airQuality);
+        setWeather(bundle.weather);
+        setEnvError(
+          [bundle.errors.airQuality, bundle.errors.weather].filter(Boolean).join(' ')
+        );
+      })
+      .catch((err) => {
+        if (!active) return;
+        setEnvError(
+          err instanceof Error ? err.message : 'Unable to reach environmental telemetry API.'
+        );
+      })
+      .finally(() => {
+        if (active) setEnvLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [location]);
 
   useEffect(() => {
     let active = true;
-    setRecLoading(true);
-    setExplanation(null);
-    setExplainError('');
-
     fetchRecommendations({
       location,
       airQuality,
@@ -112,7 +130,10 @@ export function App() {
       preferredScale,
     })
       .then((res) => {
-        if (active) setRecommendationBundle(res);
+        if (!active) return;
+        setRecommendationBundle(res);
+        setExplanation(null);
+        setExplainError('');
       })
       .catch(() => {
         // Keep current bundle or let panel show empty state

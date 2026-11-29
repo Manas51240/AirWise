@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useState, type KeyboardEvent } from 'react';
 import { MapPin, Search } from 'lucide-react';
 import { searchCities } from '../services/apiClient';
 import { PRESET_CITIES } from '../services/storageService';
@@ -9,6 +9,10 @@ interface CitySearchInputProps {
   onSelectLocation: (loc: SelectedLocation) => void;
 }
 
+/**
+ * Accessible ARIA combobox for global city search with keyboard arrow navigation
+ * and quick preset buttons.
+ */
 export function CitySearchInput({
   selectedLocation,
   onSelectLocation,
@@ -17,18 +21,14 @@ export function CitySearchInput({
   const listboxId = useId();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SelectedLocation[]>([]);
+  const [activeIndex, setActiveIndex] = useState(-1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
     const trimmed = query.trim();
-    if (trimmed.length < 2) {
-      setResults([]);
-      setOpen(false);
-      setError('');
-      return;
-    }
+    if (trimmed.length < 2) return;
 
     const timer = window.setTimeout(async () => {
       setLoading(true);
@@ -36,10 +36,12 @@ export function CitySearchInput({
       try {
         const hits = await searchCities(trimmed);
         setResults(hits);
+        setActiveIndex(hits.length > 0 ? 0 : -1);
         setOpen(true);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Search failed.');
         setResults([]);
+        setActiveIndex(-1);
       } finally {
         setLoading(false);
       }
@@ -48,12 +50,44 @@ export function CitySearchInput({
     return () => window.clearTimeout(timer);
   }, [query]);
 
+  const handleQueryChange = (value: string) => {
+    setQuery(value);
+    if (value.trim().length < 2) {
+      setResults([]);
+      setActiveIndex(-1);
+      setOpen(false);
+      setError('');
+    }
+  };
+
   const handleChoose = (loc: SelectedLocation) => {
     onSelectLocation(loc);
     setQuery('');
     setResults([]);
+    setActiveIndex(-1);
     setOpen(false);
   };
+
+  const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (!open || results.length === 0) return;
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setActiveIndex((prev) => (prev + 1) % results.length);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setActiveIndex((prev) => (prev <= 0 ? results.length - 1 : prev - 1));
+    } else if (e.key === 'Enter' && activeIndex >= 0 && results[activeIndex]) {
+      e.preventDefault();
+      handleChoose(results[activeIndex]);
+    } else if (e.key === 'Escape') {
+      setOpen(false);
+      setActiveIndex(-1);
+    }
+  };
+
+  const activeOptionId =
+    open && activeIndex >= 0 ? `${listboxId}-opt-${activeIndex}` : undefined;
 
   return (
     <div className="space-y-2.5">
@@ -70,12 +104,14 @@ export function CitySearchInput({
             id={inputId}
             type="search"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => handleQueryChange(e.target.value)}
+            onKeyDown={handleKeyDown}
             placeholder={`Currently: ${selectedLocation.name}, ${selectedLocation.country}`}
             role="combobox"
             aria-expanded={open}
             aria-controls={listboxId}
             aria-autocomplete="list"
+            aria-activedescendant={activeOptionId}
             className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-500"
           />
         </div>
@@ -98,14 +134,23 @@ export function CitySearchInput({
             aria-label="Matching cities"
             className="absolute z-30 mt-1 max-h-56 w-full overflow-y-auto rounded-lg border border-slate-300 bg-white shadow-lg"
           >
-            {results.map((city) => {
+            {results.map((city, idx) => {
               const key = `${city.name}-${city.latitude}-${city.longitude}`;
+              const isSelected = idx === activeIndex;
               return (
-                <li key={key} role="option" aria-selected={false}>
+                <li
+                  key={key}
+                  id={`${listboxId}-opt-${idx}`}
+                  role="option"
+                  aria-selected={isSelected}
+                >
                   <button
                     type="button"
+                    tabIndex={-1}
                     onClick={() => handleChoose(city)}
-                    className="flex w-full items-center justify-between px-3 py-2 text-left text-sm hover:bg-teal-50"
+                    className={`flex w-full items-center justify-between px-3 py-2 text-left text-sm ${
+                      isSelected ? 'bg-teal-100' : 'hover:bg-teal-50'
+                    }`}
                   >
                     <span className="font-medium text-slate-900">
                       {city.name}

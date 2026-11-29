@@ -41,16 +41,26 @@ const VALID_OUTDOOR = new Set<OutdoorPreference>([
   'playgrounds_parks',
 ]);
 
+function stripControlChars(input: string): string {
+  let out = '';
+  for (let i = 0; i < input.length; i += 1) {
+    const code = input.charCodeAt(i);
+    const isControl =
+      code <= 0x1f ||
+      code === 0x7f ||
+      (code >= 0x200b && code <= 0x200d) ||
+      code === 0xfeff;
+    out += isControl ? ' ' : input[i];
+  }
+  return out;
+}
+
 /**
  * Strips ASCII control characters and invisible zero-width characters, trims, and caps length.
  */
 export function sanitizeText(value: unknown, maxLength = 240): string {
   if (typeof value !== 'string') return '';
-  return value
-    .replace(/[\u0000-\u001F\u007F\u200B-\u200D\uFEFF]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, maxLength);
+  return stripControlChars(value).replace(/\s+/g, ' ').trim().slice(0, maxLength);
 }
 
 export function isValidTimezone(tz: string): boolean {

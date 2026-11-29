@@ -13,6 +13,9 @@ export interface CreateAppOptions {
   mountFrontend?: boolean;
 }
 
+/**
+ * Builds the configured Express application for local hosting, serverless, and tests.
+ */
 export async function createApp(options: CreateAppOptions = {}) {
   const isProduction = options.isProduction ?? process.env.NODE_ENV === 'production';
   const mountFrontend = options.mountFrontend ?? true;
@@ -54,6 +57,11 @@ export async function createApp(options: CreateAppOptions = {}) {
       });
     }
   }
+
+  // Final defensive error barrier ensuring internal stack traces are never exposed
+  app.use((_err: Error, _req: Request, res: Response, _next: NextFunction) => {
+    res.status(500).json({ error: 'Internal server error.' });
+  });
 
   return app;
 }

@@ -26,6 +26,7 @@ export function IndoorAirModule({
   const [lifespanDays, setLifespanDays] = useState(String(filterState.lifespanDays));
   const [dailyHours, setDailyHours] = useState(String(filterState.dailyHours));
   const [savedMsg, setSavedMsg] = useState('');
+  const [nowMs] = useState(() => Date.now());
 
   const usAqi = airQuality?.usAqi.value ?? null;
   const pm25 = airQuality?.pollutants.pm25.value ?? null;
@@ -44,7 +45,7 @@ export function IndoorAirModule({
 
   const installedMs = Date.parse(filterState.installedDate);
   const daysElapsed = Number.isFinite(installedMs)
-    ? Math.max(0, Math.floor((Date.now() - installedMs) / (24 * 60 * 60 * 1000)))
+    ? Math.max(0, Math.floor((nowMs - installedMs) / (24 * 60 * 60 * 1000)))
     : 0;
   const usageFactor = Math.max(0.5, filterState.dailyHours / 12);
   const effectiveElapsedDays = Math.round(daysElapsed * usageFactor);
@@ -179,7 +180,14 @@ export function IndoorAirModule({
           </span>
         </div>
 
-        <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-slate-200" aria-hidden="true">
+        <div
+          role="progressbar"
+          aria-label="Estimated filter lifespan used"
+          aria-valuenow={percentUsed}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-slate-200"
+        >
           <div
             className={`h-full rounded-full ${
               percentUsed >= 85 ? 'bg-rose-600' : 'bg-teal-700'

@@ -35,14 +35,12 @@ export function SustainableCommuteModule({
   );
   const [roundTrip, setRoundTrip] = useState(true);
   const [result, setResult] = useState<CommuteCalculationResponse | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [loggedMsg, setLoggedMsg] = useState('');
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
-    setError('');
     calculateCommute({
       distanceKm: Math.max(0.5, Math.min(250, distanceKm || 1)),
       roundTrip,
@@ -50,7 +48,10 @@ export function SustainableCommuteModule({
       pm25: airQuality?.pollutants.pm25.value ?? null,
     })
       .then((res) => {
-        if (active) setResult(res);
+        if (active) {
+          setError('');
+          setResult(res);
+        }
       })
       .catch((err) => {
         if (active) setError(err instanceof Error ? err.message : 'Unable to calculate commute.');
@@ -63,22 +64,6 @@ export function SustainableCommuteModule({
       active = false;
     };
   }, [distanceKm, roundTrip, airQuality]);
-
-  const handleLogMode = (opt: CommuteCalculationResponse['options'][number]) => {
-    if (!opt.outdoorSuitable) return;
-    onLogImpact({
-      id: `commute-${Date.now()}`,
-      dateIso: new Date().toISOString().slice(0, 10),
-      actionType: 'commute_shift',
-      label: `${opt.label} (${opt.tripDistanceKm} km)`,
-      co2AvoidedKg: opt.co2AvoidedVsCarKg,
-      distanceKm: opt.tripDistanceKm,
-      mode: opt.method,
-      measurementType: 'estimated',
-    });
-    setLoggedMsg(`Logged ${opt.label}: est. ${opt.co2AvoidedVsCarKg} kg CO₂e avoided.`);
-    window.setTimeout(() => setLoggedMsg(''), 3500);
-  };
 
   return (
     <div className="space-y-6">
@@ -198,7 +183,23 @@ export function SustainableCommuteModule({
                       <button
                         type="button"
                         disabled={!opt.outdoorSuitable}
-                        onClick={() => handleLogMode(opt)}
+                        onClick={() => {
+                          if (!opt.outdoorSuitable) return;
+                          onLogImpact({
+                            id: `commute-${Date.now()}`,
+                            dateIso: new Date().toISOString().slice(0, 10),
+                            actionType: 'commute_shift',
+                            label: `${opt.label} (${opt.tripDistanceKm} km)`,
+                            co2AvoidedKg: opt.co2AvoidedVsCarKg,
+                            distanceKm: opt.tripDistanceKm,
+                            mode: opt.method,
+                            measurementType: 'estimated',
+                          });
+                          setLoggedMsg(
+                            `Logged ${opt.label}: est. ${opt.co2AvoidedVsCarKg} kg CO₂e avoided.`
+                          );
+                          window.setTimeout(() => setLoggedMsg(''), 3500);
+                        }}
                         className="inline-flex items-center gap-1 rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600"
                       >
                         <PlusCircle className="h-3.5 w-3.5" aria-hidden="true" />
