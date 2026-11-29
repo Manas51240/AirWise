@@ -51,6 +51,9 @@ AirWise Commons uses a **deterministic-first, safety-locked GenAI architecture**
 
 ```text
 airwise-commons/
+├── api/
+│   └── index.ts                        # Vercel serverless adapter for Express /api/*
+├── vercel.json                         # Vercel build, output (dist) & SPA/API rewrites
 ├── server.ts                           # Express HTTP entrypoint
 ├── server/
 │   ├── app.ts                          # Express app factory (API + Vite/static SPA)
