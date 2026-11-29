@@ -68,12 +68,22 @@ function createSdkClient(): GeminiClientAdapter {
 
   return {
     async generateText({ model, systemInstruction, contents }) {
+      const config: {
+        systemInstruction: string;
+        maxOutputTokens: number;
+        thinkingConfig?: { thinkingBudget: number };
+      } = {
+        systemInstruction,
+        maxOutputTokens: 600,
+      };
+      if (model.includes('2.5')) {
+        config.thinkingConfig = { thinkingBudget: 0 };
+      }
+
       const response = await ai.models.generateContent({
         model,
         contents,
-        config: {
-          systemInstruction,
-        },
+        config,
       });
       return (response.text ?? '').trim();
     },
