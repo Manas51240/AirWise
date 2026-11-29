@@ -1,4 +1,4 @@
-import { GoogleGenAI, ThinkingLevel } from '@google/genai';
+import { GoogleGenAI } from '@google/genai';
 import type {
   AirQualityResponse,
   AqiScale,
@@ -64,7 +64,7 @@ function createSdkClient(): GeminiClientAdapter {
     throw err;
   }
 
-  const ai = new GoogleGenAI({ apiKey });
+  const ai = new GoogleGenAI({ apiKey, apiVersion: 'v1beta' });
 
   return {
     async generateText({ model, systemInstruction, contents }) {
@@ -73,7 +73,6 @@ function createSdkClient(): GeminiClientAdapter {
         contents,
         config: {
           systemInstruction,
-          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
         },
       });
       return (response.text ?? '').trim();
